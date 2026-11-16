@@ -1,0 +1,312 @@
+[
+{
+  "model": "experiences.experience",
+  "pk": 1,
+  "fields": {
+    "title": "The Burgas Bridge (The Pier)",
+    "description": "The symbol of Burgas - a 300+ metre pedestrian pier extending into the sea.",
+    "image": "experiences/1280X720-1000022769.jpg",
+    "category": "Sights",
+    "created_by": null
+  }
+},
+{
+  "model": "experiences.experience",
+  "pk": 2,
+  "fields": {
+    "title": "The Sea Garden (Morska Gradina)",
+    "description": "Sprawling green parkland running parallel to the coastline.",
+    "image": "experiences/sea_garden.jpg",
+    "category": "Sights",
+    "created_by": null
+  }
+},
+{
+  "model": "experiences.experience",
+  "pk": 3,
+  "fields": {
+    "title": "The Compass (Kilometre Zero)",
+    "description": "Located on Alexandrovska Street, this stylish decorative bronze plaque serves as the exact geographical and symbolic center (\"navel\") of the city",
+    "image": "experiences/compass-burgas.jpg",
+    "category": "Sights",
+    "created_by": null
+  }
+},
+{
+  "model": "experiences.experience",
+  "pk": 4,
+  "fields": {
+    "title": "The Gramophone",
+    "description": "An ornamental sculptural monument on Aleko Bogoridi Street.",
+    "image": "experiences/gramofona.jpg",
+    "category": "Sights",
+    "created_by": null
+  }
+},
+{
+  "model": "experiences.experience",
+  "pk": 5,
+  "fields": {
+    "title": "The Clock",
+    "description": "The favourite meeting place for generations of Burgas people.",
+    "image": "experiences/clock1.jpg",
+    "category": "Sights",
+    "created_by": null
+  }
+},
+{
+  "model": "experiences.experience",
+  "pk": 6,
+  "fields": {
+    "title": "Strandzhanka",
+    "description": "The ultimate Burgas street food. It is a long slice of bread covered in a thin, seasoned layer of minced meat and grilled face-down until crispy.",
+    "image": "experiences/strandjanka.jpg",
+    "category": "Culinary",
+    "created_by": null
+  }
+},
+{
+  "model": "experiences.experience",
+  "pk": 7,
+  "fields": {
+    "title": "Midi po Burgaski (Burgas-Style Mussels)",
+    "description": "The quintessential local dish. Fresh Black Sea mussels are stuffed with rice, onions, and local herbs like spearmint, then simmered to perfection.",
+    "image": "experiences/midi-po-burgaski-midi-s-oriz.jpg",
+    "category": "Culinary",
+    "created_by": null
+  }
+},
+{
+  "model": "experiences.experience",
+  "pk": 8,
+  "fields": {
+    "title": "Beer and tsatsa (fried sprats)",
+    "description": "The ultimate, classic Bulgarian summer food combination",
+    "image": "experiences/bira_tsatsa.jpg",
+    "category": "Culinary",
+    "created_by": null
+  }
+},
+{
+  "model": "experiences.experience",
+  "pk": 9,
+  "fields": {
+    "title": "Banitsa and boza",
+    "description": "A classic, traditional Bulgarian breakfast combination",
+    "image": "experiences/banitsa.jpg",
+    "category": "Culinary",
+    "created_by": null
+  }
+},
+{
+  "model": "experiences.experience",
+  "pk": 10,
+  "fields": {
+    "title": "Tripe soup (Shkembe chorba)",
+    "description": "A beloved staple made with boiled tripe, fresh milk, and butter.",
+    "image": "experiences/shkembe-chorba-po-shumenski-s-kiselo-mliako-iaica-i-ocet-1-3349.jpg",
+    "category": "Culinary",
+    "created_by": null
+  }
+},
+{
+  "model": "experiences.experience",
+  "pk": 11,
+  "fields": {
+    "title": "Eurovision Semi-Final 1",
+    "description": "Tuesday, May 11, 2027 (21:00 CEST)",
+    "image": "experiences/eurovision.jpg",
+    "category": "Eurovision",
+    "created_by": null
+  }
+},
+{
+  "model": "experiences.experience",
+  "pk": 12,
+  "fields": {
+    "title": "Eurovision Semi-Final 2",
+    "description": "Thursday, May 13, 2027 (21:00 CEST)",
+    "image": "experiences/eurovision_zVNgtvl.jpg",
+    "category": "Eurovision",
+    "created_by": null
+  }
+},
+{
+  "model": "experiences.experience",
+  "pk": 13,
+  "fields": {
+    "title": "Eurovision Grand Final",
+    "description": "Saturday, May 15, 2027 (21:00 CEST)",
+    "image": "experiences/eurovision_6H45FSi.jpg",
+    "category": "Eurovision",
+    "created_by": null
+  }
+},
+{
+  "model": "experiences.experience",
+  "pk": 14,
+  "fields": {
+    "title": "Eurovision Village",
+    "description": "Located at the Port of Burgas (centered around the historic Warehouse 7 area), serving as the official open-air festival zone.",
+    "image": "experiences/eurovision_vLfdkBZ.jpg",
+    "category": "Eurovision",
+    "created_by": null
+  }
+},
+{
+  "model": "experiences.experience",
+  "pk": 15,
+  "fields": {
+    "title": "Eurovision opening ceremony",
+    "description": "The grand opening ceremony will be held at the Sea Garden in Burgas, Bulgaria.",
+    "image": "experiences/eurovision_AIBWPvu.jpg",
+    "category": "Eurovision",
+    "created_by": null
+  }
+},
+{
+  "model": "experiences.experience",
+  "pk": 16,
+  "fields": {
+    "title": "St. Anastasia Island",
+    "description": "An inhabited island in Burgas Bay with a historic monastery church and local seafood dining, accessible by boat from the Burgas port.",
+    "image": "experiences/anastasia_island.jpg",
+    "category": "Nearby",
+    "created_by": null
+  }
+},
+{
+  "model": "experiences.experience",
+  "pk": 17,
+  "fields": {
+    "title": "Nessebar Old Town",
+    "description": "A UNESCO World Heritage-listed historic peninsula featuring ancient fortress walls, medieval churches, and a iconic wooden windmill.",
+    "image": "experiences/nesebar.jpg",
+    "category": "Nearby",
+    "created_by": null
+  }
+},
+{
+  "model": "experiences.experience",
+  "pk": 18,
+  "fields": {
+    "title": "Aquae Calidae",
+    "description": "An ancient Roman and Ottoman thermal mineral bath and archaeological reserve located a short drive northwest of the city.",
+    "image": "experiences/aqua.jpg",
+    "category": "Nearby",
+    "created_by": null
+  }
+},
+{
+  "model": "experiences.experience",
+  "pk": 19,
+  "fields": {
+    "title": "Ravadinovo Castle",
+    "description": "A whimsical, fairy-tale-style castle attraction located near Sozopol",
+    "image": "experiences/castle_radinovo.jpg",
+    "category": "Nearby",
+    "created_by": null
+  }
+},
+{
+  "model": "experiences.experience",
+  "pk": 20,
+  "fields": {
+    "title": "Lake Atanasovsko (Pink Lake)",
+    "description": "Famous for its pink-tinted waters and the adjacent Burgas Saltworks, where visitors can take open-air mud and lye baths.",
+    "image": "experiences/salt.jpg",
+    "category": "Nearby",
+    "created_by": null
+  }
+},
+{
+  "model": "badges.badge",
+  "pk": 1,
+  "fields": {
+    "name": "Burgas Treasures",
+    "description": "Collected all 5 Sights experiences.",
+    "image": "badges/01-nobg.png",
+    "stars_required": 0
+  }
+},
+{
+  "model": "badges.badge",
+  "pk": 2,
+  "fields": {
+    "name": "Eurovision Fever",
+    "description": "Collected all 5 Eurovision experiences.",
+    "image": "badges/cup2.png",
+    "stars_required": 0
+  }
+},
+{
+  "model": "badges.badge",
+  "pk": 3,
+  "fields": {
+    "name": "Beyond Burgas",
+    "description": "Collected all 5 Nearby experiences.",
+    "image": "badges/00-nobg.png",
+    "stars_required": 0
+  }
+},
+{
+  "model": "badges.badge",
+  "pk": 4,
+  "fields": {
+    "name": "Taste Bulgaria",
+    "description": "Collected all 5 Culinary experiences.",
+    "image": "badges/11-nobg.png",
+    "stars_required": 0
+  }
+},
+{
+  "model": "badges.badge",
+  "pk": 5,
+  "fields": {
+    "name": "Star Collector I",
+    "description": "Earned at least 15 stars.",
+    "image": "badges/10-nobg.png",
+    "stars_required": 15
+  }
+},
+{
+  "model": "badges.badge",
+  "pk": 6,
+  "fields": {
+    "name": "Star Collector II",
+    "description": "Earned at least 30 stars.",
+    "image": "badges/medal_2.png",
+    "stars_required": 30
+  }
+},
+{
+  "model": "badges.badge",
+  "pk": 7,
+  "fields": {
+    "name": "Star Collector III",
+    "description": "Earned at least 50 stars.",
+    "image": "badges/medal3.png",
+    "stars_required": 50
+  }
+},
+{
+  "model": "badges.badge",
+  "pk": 8,
+  "fields": {
+    "name": "Eurovision Explorer",
+    "description": "Collected all 20 predefined experiences.",
+    "image": "badges/cup1.png",
+    "stars_required": 0
+  }
+},
+{
+  "model": "badges.badge",
+  "pk": 9,
+  "fields": {
+    "name": "Ultimate Explorer",
+    "description": "Collected all 20 predefined experiences and all 5 personal experiences",
+    "image": "badges/trophy-star.png",
+    "stars_required": 0
+  }
+}
+]
