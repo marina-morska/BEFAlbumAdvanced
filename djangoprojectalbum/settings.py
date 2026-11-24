@@ -39,6 +39,7 @@ PROJECT_APPS = [
     'albums',
     'experiences',
     'badges',
+    'accounts',
 ]
 
 INSTALLED_APPS = [
@@ -154,3 +155,9 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+AUTH_USER_MODEL = 'accounts.User'
+
+LOGIN_REDIRECT_URL = 'album_details'
+
+LOGOUT_REDIRECT_URL = 'home'

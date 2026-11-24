@@ -12,7 +12,5 @@ urlpatterns = [
     path('memory/<int:pk>/', views.MemoryDetailsView.as_view(), name='memory_details'),
     path('memory/edit/<int:pk>/', views.MemoryEditView.as_view(), name='memory_edit'),
     path('memory/delete/<int:pk>/', views.MemoryDeleteView.as_view(), name='memory_delete'),
-    # just for testing
-    path('logout/', views.logout_album, name='logout_album'),
-    path('select/<int:pk>/', views.select_album, name='select_album'),
+
 ]

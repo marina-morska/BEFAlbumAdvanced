@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block title %}Welcome | Eurovision Fan Album{% endblock %}
+
+{% block content %}
+    <section class="form-layout auth-layout welcome-layout">
+        <div class="form-intro welcome-intro">
+            <span class="welcome-orb orb-pink" aria-hidden="true"></span>
+            <span class="welcome-orb orb-cyan" aria-hidden="true"></span>
+            <span class="welcome-orb orb-yellow" aria-hidden="true"></span>
+
+            <p class="eyebrow">Welcome to the Fan Community</p>
+            <h1>Your Eurovision adventure starts here.</h1>
+            <p class="hero-copy">
+                Join the community, explore Burgas and create your own Eurovision memories.
+            </p>
+        </div>
+
+        <div class="passport-form welcome-card">
+            <div class="form-heading">
+                <span class="form-step">Eurovision 2027 &middot; Burgas</span>
+                <h2>Welcome!</h2>
+            </div>
+
+            <p class="welcome-label">Already have an account?</p>
+            <a href="{% url 'login' %}" class="primary-button">Sign In &rarr;</a>
+
+            <div class="welcome-divider">or</div>
+
+            <p class="welcome-label">New to the community?</p>
+            <a href="{% url 'register' %}" class="secondary-button">Create an Account &rarr;</a>
+        </div>
+    </section>
+{% endblock %}

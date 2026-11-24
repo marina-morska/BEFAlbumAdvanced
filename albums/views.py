@@ -1,4 +1,4 @@
-
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import models
 from django.shortcuts import render, redirect, get_object_or_404
 
@@ -24,30 +24,18 @@ def home(request):
         'all_albums': all_albums
     })
 
-#just for testing - demo helpers
-def logout_album(request):
-    request.session.pop('album_id', None)
-    return redirect('home')
-
-
-def select_album(request, pk):
-    album = get_object_or_404(Album, pk=pk)
-    request.session['album_id'] = album.pk
-    return redirect('home')
-
-#just for testing - demo helpers ^
-
-class CreateAlbumView(CreateView):
+class CreateAlbumView(LoginRequiredMixin, CreateView):
     model = Album
     form_class = CreateAlbumForm
     success_url = reverse_lazy('experiences:experiences')
     template_name = 'albums/create_album.html'
+    login_url = reverse_lazy('welcome')
 
     def form_valid(self, form):
-        self.object = form.save()
+        form.instance.user = self.request.user
+        response = super().form_valid(form)
         self.request.session['album_id'] = self.object.pk
-        self.request.session.modified = True
-        return redirect(self.get_success_url())
+        return response
 
 
 class AlbumDetailView(DetailView):

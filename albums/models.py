@@ -1,8 +1,14 @@
+from django.conf import settings
 from django.db import models
 from experiences.models import Experience
 
 
 class Album(models.Model):
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='album',
+    )
     nickname = models.CharField(max_length=50)
     country = models.CharField(max_length=50)
     created_at = models.DateTimeField(auto_now_add=True)

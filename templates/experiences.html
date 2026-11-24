@@ -3,16 +3,17 @@
 {% load static %}
 
 {% block title %}Experiences | Burgas Eurovision Fan Album{% endblock %}
-{% block page_css %}<link rel="stylesheet" href="{% static 'css/experiences.css' %}?v=1">{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/experiences.css' %}?v=2">{% endblock %}
 
 {% block content %}
   <section class="exp-page-hero">
     <div class="hero-content">
       <p class="eyebrow">Eurovision 2027 · Burgas</p>
       {% if album %}
-        <p class="album-test-helper">Viewing as fan: <strong>{{ album.nickname }}</strong> ({{ album.country }}) | <a href="{% url 'logout_album' %}">Switch Album</a></p>
-      {% else %}
-        <p class="album-test-helper">No active album selected. <a href="{% url 'home' %}">Go to Home</a> to create or select one.</p>
+          <p>
+         The Eurovision Fan Album of
+          <strong>{{ album.nickname }}</strong> from {{ album.country }}
+          </p>
       {% endif %}
       <h1>Experiences</h1>
       <p class="hero-copy">Explore the experiences by category, collect your favourites, and keep the memories that make them special.</p>

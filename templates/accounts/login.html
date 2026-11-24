@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Login | Eurovision Fan Album{% endblock %}
+
+{% block content %}
+    <section class="form-layout auth-layout" aria-labelledby="login-title">
+        <div class="form-intro">
+            <p class="eyebrow">Welcome Back</p>
+            <h1 id="login-title">Log in to your account.</h1>
+            <p class="hero-copy">
+                Your Eurovision adventure starts here. Sign in and make every moment count.
+            </p>
+            <div class="form-note">
+                <strong>Eurovision 2027</strong>
+                <span>Burgas, Bulgaria &middot; Black Sea Coast</span>
+            </div>
+        </div>
+
+        <form class="passport-form" method="post">
+            {% csrf_token %}
+
+            <div class="form-heading">
+                <h2>Login</h2>
+                <p>Enter your username and password.</p>
+            </div>
+
+            {% if form.non_field_errors %}
+                <div class="form-errors" role="alert">
+                    <p>The username or password is incorrect. Check your details and try again.</p>
+                     
+{#                    {{ form.non_field_errors }}#}
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+                {% include 'partials/form_field.html' with field=field only %}
+            {% endfor %}
+
+            <button class="primary-button form-submit" type="submit">
+                Login &rarr;
+            </button>
+
+            <a href="{% url 'register' %}" class="secondary-button form-submit register-button">
+                Do not have an account yet? Register &rarr;
+            </a>
+        </form>
+    </section>
+{% endblock %}

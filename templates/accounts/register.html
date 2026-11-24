@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}Register | Eurovision Fan Album{% endblock %}
+
+{% block content %}
+    <section class="form-layout auth-layout" aria-labelledby="register-title">
+        <div class="form-intro">
+            <p class="eyebrow">Join the Fan Community</p>
+            <h1 id="register-title">Create your account.</h1>
+            <p class="hero-copy">
+                Sign up to start your Eurovision Fan Album, enjoy your experiences and save your memories.
+            </p>
+            <div class="form-note">
+                <strong>Eurovision 2027</strong>
+                <span>Burgas, Bulgaria &middot; Black Sea Coast</span>
+            </div>
+        </div>
+
+        <form class="passport-form" method="post">
+            {% csrf_token %}
+
+            <div class="form-heading">
+                <h2>Register</h2>
+                <p>Fill in your details to create an account.</p>
+            </div>
+
+            {% if form.non_field_errors %}
+                <div class="form-errors">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+                {% include 'partials/form_field.html' with field=field only %}
+            {% endfor %}
+
+            <button class="primary-button form-submit" type="submit">
+                Register &rarr;
+            </button>
+
+            <a href="{% url 'home' %}" class="cancel-link">
+                &larr; Cancel and go back to Home
+            </a>
+        </form>
+    </section>
+{% endblock %}

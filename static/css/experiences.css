@@ -21,18 +21,7 @@
 }
 .exp-page-hero .hero-content { position: relative; z-index: 1; }
 .exp-page-hero .hero-copy { margin-bottom: 24px; }
-.album-test-helper {
-  margin: -6px 0 14px;
-  color: var(--white);
-  font-size: 10.8px;
-}
-.album-test-helper a {
-  color: var(--cyan);
-  font-weight: 900;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
+.exp-page-hero h1 { margin-top: 28px; }
 .category-section { margin-top: 32px; }
 .category-label {
   display: flex;
