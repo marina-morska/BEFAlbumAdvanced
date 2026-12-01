@@ -3,6 +3,7 @@ from django.urls import reverse, reverse_lazy
 from django.views import View
 from django.views.generic import CreateView
 
+from albums.mixins import UserAlbumRequiredMixin
 from albums.models import Album, CollectedExperience
 from experiences.forms import PersonalExperienceForm
 from experiences.models import Experience
@@ -11,23 +12,25 @@ from badges.services import award_badges
 
 
 def experiences(request):
-    album_id = request.session.get('album_id')
+    # album_id = request.session.get('album_id')
     album = None
+    if request.user.is_authenticated:
+        album = Album.objects.filter(user=request.user).first()
+
     experiences = Experience.objects.exclude(
         category=Experience.CategoryChoices.PERSONAL
     )
 
-    if album_id:
-        album = Album.objects.filter(pk=album_id).first()
+    if album:
         personal_experiences = Experience.objects.filter(
             category=Experience.CategoryChoices.PERSONAL,
-            created_by_id=album_id
+            created_by=album
         )
 
         experiences = (experiences | personal_experiences)
 
         collected_ids = CollectedExperience.objects.filter(
-            album_id=album_id
+            album_id=album
         ).values_list('experience_id', flat=True)
     else:
         collected_ids = []
@@ -58,25 +61,25 @@ def experiences(request):
     },)
 
 
-class CreatePersonalExperienceView(CreateView):
+class CreatePersonalExperienceView(UserAlbumRequiredMixin, CreateView):
     model = Experience
     form_class = PersonalExperienceForm
     template_name = 'experiences/create_personal_experience.html'
     success_url = reverse_lazy('experiences:experiences')
 
     def form_valid(self, form):
-        album_id = self.request.session.get('album_id')
-
-        if not album_id:
-            return redirect('create_album')
-
-        album = Album.objects.filter(pk=album_id).first()
-
-        if not album:
-            return redirect('create_album')
+        # album_id = self.request.session.get('album_id')
+        #
+        # if not album_id:
+        #     return redirect('create_album')
+        #
+        # album = Album.objects.filter(pk=album_id).first()
+        #
+        # if not album:
+        #     return redirect('create_album')
 
         personal_experiences_count = Experience.objects.filter(
-            created_by=album,
+            created_by=self.album,
             category=Experience.CategoryChoices.PERSONAL,
         ).count()
 
@@ -88,37 +91,37 @@ class CreatePersonalExperienceView(CreateView):
             return self.form_invalid(form)
 
         form.instance.category = Experience.CategoryChoices.PERSONAL
-        form.instance.created_by = album
+        form.instance.created_by = self.album
 
         response = super().form_valid(form)
 
         CollectedExperience.objects.create(
-            album=album,
+            album=self.album,
             experience=self.object,
         )
 
-        award_badges(album)
+        award_badges(self.album)
 
         return response
 
-class CollectExperienceView(View):
+class CollectExperienceView(UserAlbumRequiredMixin, View):
     def post(self, request, pk):
-        album_id = request.session.get('album_id')
-
-        if not album_id:
-            return redirect('create_album')
-
-        album = get_object_or_404(Album, pk=album_id)
         experience = get_object_or_404(Experience, pk=pk)
+
+        # if not album_id:
+        #     return redirect('create_album')
+        #
+        # album = get_object_or_404(Album, pk=album_id)
+        # experience = get_object_or_404(Experience, pk=pk)
 
         if experience.is_personal:
             return redirect('experiences:experiences')
 
         CollectedExperience.objects.get_or_create(
-            album=album,
+            album=self.album,
             experience=experience,
         )
 
-        award_badges(album)
+        award_badges(self.album)
 
         return redirect(f"{reverse('experiences:experiences')}#experience-{experience.pk}")

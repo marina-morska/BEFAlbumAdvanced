@@ -1,28 +1,40 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db import models
 from django.shortcuts import render, redirect, get_object_or_404
 
 from django.urls import reverse_lazy
-from django.views.generic import CreateView, DetailView, UpdateView, DeleteView
+from django.views.generic import CreateView, DetailView, UpdateView, DeleteView, TemplateView
 
 from albums.models import Album, Memory, CollectedExperience
 from albums.forms import CreateAlbumForm, MemoryForm, EditAlbumForm
+from albums.mixins import UserAlbumRequiredMixin, AlbumOwnerMixin, MemoryOwnerMixin
 from experiences.models import Experience
 
 
-def home(request):
-    album_id = request.session.get('album_id')
-    album = None
+class HomeTemplateView(TemplateView):
+    template_name = 'home.html'
 
-    if album_id:
-        album = Album.objects.filter(pk=album_id).first()
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        album = None
+        if self.request.user.is_authenticated:
+            album = Album.objects.filter(user=self.request.user).first()
+        context['album'] = album
+        return context
 
-    all_albums = Album.objects.all()
 
-    return render(request, 'home.html', {
-        'album': album,
-        'all_albums': all_albums
-    })
+# def home(request):
+#     album_id = request.session.get('album_id')
+#     album = None
+#
+#     if album_id:
+#         album = Album.objects.filter(pk=album_id).first()
+#
+#     all_albums = Album.objects.all()
+#
+#     return render(request, 'home.html', {
+#         'album': album,
+#         'all_albums': all_albums
+#     })
 
 class CreateAlbumView(LoginRequiredMixin, CreateView):
     model = Album
@@ -31,6 +43,13 @@ class CreateAlbumView(LoginRequiredMixin, CreateView):
     template_name = 'albums/create_album.html'
     login_url = reverse_lazy('welcome')
 
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            existing_album = Album.objects.filter(user=self.request.user).first()
+            if existing_album is not None:
+                return redirect('album_details', pk=existing_album.id)
+        return super().dispatch(request, *args, **kwargs)
+
     def form_valid(self, form):
         form.instance.user = self.request.user
         response = super().form_valid(form)
@@ -38,7 +57,7 @@ class CreateAlbumView(LoginRequiredMixin, CreateView):
         return response
 
 
-class AlbumDetailView(DetailView):
+class AlbumDetailView(AlbumOwnerMixin,DetailView):
     model = Album
     template_name = 'albums/album_details.html'
     context_object_name = 'album'
@@ -112,21 +131,11 @@ class AlbumDetailView(DetailView):
         return context
 
 
-class AlbumEditView(UpdateView):
+class AlbumEditView(UserAlbumRequiredMixin, UpdateView):
     model = Album
     form_class = EditAlbumForm
     template_name = 'albums/album_edit.html'
     context_object_name = 'album'
-
-    def dispatch(self, request, *args, **kwargs):
-        album_id = request.session.get('album_id')
-
-        if not album_id:
-            return redirect('create_album')
-
-        self.album = get_object_or_404(Album, pk=album_id)
-
-        return super().dispatch(request, *args, **kwargs)
 
     def get_object(self, queryset=None):
         return self.album
@@ -135,61 +144,82 @@ class AlbumEditView(UpdateView):
         return reverse_lazy('album_details', kwargs={'pk': self.album.pk})
 
 
-class AlbumDeleteView(DeleteView):
+class AlbumDeleteView(UserAlbumRequiredMixin, DeleteView):
     model = Album
     template_name = 'albums/album_delete.html'
-
-    def dispatch(self, request, *args, **kwargs):
-        album_id = request.session.get('album_id')
-
-        if not album_id:
-            return redirect('create_album')
-
-        self.album = get_object_or_404(Album, pk=album_id)
-
-        return super().dispatch(request, *args, **kwargs)
 
     def get_object(self, queryset=None):
         return self.album
 
     def get_success_url(self):
         self.request.session.pop('album_id', None)
-
         return reverse_lazy('home')
 
 
-class CreateMemoryView(CreateView):
+class CreateMemoryView(UserAlbumRequiredMixin, CreateView):
     model = Memory
     form_class = MemoryForm
     success_url = reverse_lazy('experiences:experiences')
     template_name = 'memories/create_memory.html'
 
-    def dispatch(self, request, *args, **kwargs):
-        album_id = request.session.get('album_id')
+    def _get_memory_create_redirect(self):
+        self.experience = get_object_or_404(Experience, pk=self.kwargs['experience_pk'])
 
-        if not album_id:
-            return redirect('create_album')
-
-        self.experience = get_object_or_404(Experience, pk=kwargs['experience_pk'])
-        self.album = get_object_or_404(Album, pk=album_id)
-
-        collected = CollectedExperience.objects.filter(
+        has_collected_experiences = CollectedExperience.objects.filter(
             album=self.album,
             experience=self.experience
         ).exists()
-
-        if not collected:
+        if not has_collected_experiences:
             return redirect('experiences:experiences')
 
         existing_memory = Memory.objects.filter(
             album=self.album,
             experience=self.experience
         ).first()
-
         if existing_memory:
             return redirect('memory_edit', pk=existing_memory.pk)
 
-        return super().dispatch(request, *args, **kwargs)
+        return None
+
+    def get(self, request, *args, **kwargs):
+        redirect_response = self._get_memory_create_redirect()
+        if redirect_response:
+            return redirect_response
+        return super().get(request, *args, **kwargs)
+
+    def post(self, request, *args, **kwargs):
+        redirect_response = self._get_memory_create_redirect()
+        if redirect_response:
+            return redirect_response
+        return super().post(request, *args, **kwargs)
+
+
+    # def dispatch(self, request, *args, **kwargs):
+    #     album_id = request.session.get('album_id')
+    #
+    #     if not album_id:
+    #         return redirect('create_album')
+    #
+    #     self.experience = get_object_or_404(Experience, pk=kwargs['experience_pk'])
+    #     self.album = get_object_or_404(Album, pk=album_id)
+    #
+    #     collected = CollectedExperience.objects.filter(
+    #         album=self.album,
+    #         experience=self.experience
+    #     ).exists()
+    #
+    #     if not collected:
+    #         return redirect('experiences:experiences')
+    #
+    #     existing_memory = Memory.objects.filter(
+    #         album=self.album,
+    #         experience=self.experience
+    #     ).first()
+    #
+    #     if existing_memory:
+    #         return redirect('memory_edit', pk=existing_memory.pk)
+    #
+    #     return super().dispatch(request, *args, **kwargs)
 
     def form_valid(self, form):
         form.instance.album = self.album
@@ -197,12 +227,12 @@ class CreateMemoryView(CreateView):
         return super().form_valid(form)
 
 
-class MemoryDetailsView(DetailView):
+class MemoryDetailsView(MemoryOwnerMixin, DetailView):
     model = Memory
     template_name = 'memories/memory_details.html'
     context_object_name = 'memory'
 
-class MemoryEditView(UpdateView):
+class MemoryEditView(MemoryOwnerMixin, UpdateView):
     model = Memory
     form_class = MemoryForm
     template_name = 'memories/memory_edit.html'
@@ -212,7 +242,7 @@ class MemoryEditView(UpdateView):
         return reverse_lazy('memory_details', kwargs={'pk': self.object.pk})
 
 
-class MemoryDeleteView(DeleteView):
+class MemoryDeleteView(MemoryOwnerMixin, DeleteView):
     model = Memory
     template_name = 'memories/memory_delete.html'
     context_object_name = 'memory'

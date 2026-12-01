@@ -23,8 +23,8 @@
         <a href="{% url 'experiences:experiences' %}">Experiences</a>
 
         {% if user.is_authenticated %}
-            {% if request.session.album_id %}
-                <a href="{% url 'album_details' request.session.album_id %}">My Album</a>
+            {% if user.album %}
+                <a href="{% url 'album_details' user.album.pk %}">My Album</a>
             {% else %}
                 <a href="{% url 'create_album' %}">Create Album</a>
             {% endif %}
