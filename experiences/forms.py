@@ -14,3 +14,14 @@ class PersonalExperienceForm(forms.ModelForm):
             'title': {'required': 'Please, enter a title for your experience.'},
             'description': {'required': 'Please, describe your experience.'},
         }
+
+
+class ExperienceFilterForm(forms.Form):
+    category = forms.ChoiceField(
+        required=False,
+        label='Category',
+        choices = [
+            ('', 'All Categories'),
+            *Experience.CategoryChoices.choices,
+        ],
+    )

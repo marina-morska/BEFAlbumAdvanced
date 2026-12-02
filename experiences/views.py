@@ -1,18 +1,19 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse, reverse_lazy
 from django.views import View
-from django.views.generic import CreateView
+from django.views.generic import CreateView, UpdateView, DeleteView
 
 from albums.mixins import UserAlbumRequiredMixin
 from albums.models import Album, CollectedExperience
-from experiences.forms import PersonalExperienceForm
+from experiences.forms import PersonalExperienceForm, ExperienceFilterForm
+from experiences.mixins import PersonalExperienceOwnerMixin
 from experiences.models import Experience
 
-from badges.services import award_badges
+from badges.tasks import award_badges_for_album
 
 
 def experiences(request):
-    # album_id = request.session.get('album_id')
+
     album = None
     if request.user.is_authenticated:
         album = Album.objects.filter(user=request.user).first()
@@ -40,6 +41,14 @@ def experiences(request):
         for memory in album.memories.all():
             memories[memory.experience_id] = memory
 
+
+    filter_form = ExperienceFilterForm(request.GET or None)
+
+    if filter_form.is_valid():
+        selected_category = filter_form.cleaned_data['category']
+        if selected_category:
+            experiences = experiences.filter(category=selected_category)
+
     category_order = [
         'Sights',
         'Eurovision',
@@ -57,7 +66,8 @@ def experiences(request):
         'experiences': experiences,
         'collected_ids': collected_ids,
         'album': album,
-        'memories': memories
+        'memories': memories,
+        'filter_form': filter_form,
     },)
 
 
@@ -68,16 +78,6 @@ class CreatePersonalExperienceView(UserAlbumRequiredMixin, CreateView):
     success_url = reverse_lazy('experiences:experiences')
 
     def form_valid(self, form):
-        # album_id = self.request.session.get('album_id')
-        #
-        # if not album_id:
-        #     return redirect('create_album')
-        #
-        # album = Album.objects.filter(pk=album_id).first()
-        #
-        # if not album:
-        #     return redirect('create_album')
-
         personal_experiences_count = Experience.objects.filter(
             created_by=self.album,
             category=Experience.CategoryChoices.PERSONAL,
@@ -100,19 +100,14 @@ class CreatePersonalExperienceView(UserAlbumRequiredMixin, CreateView):
             experience=self.object,
         )
 
-        award_badges(self.album)
+        # award_badges(self.album)
+        award_badges_for_album.delay_on_commit(self.album.pk)
 
         return response
 
 class CollectExperienceView(UserAlbumRequiredMixin, View):
     def post(self, request, pk):
         experience = get_object_or_404(Experience, pk=pk)
-
-        # if not album_id:
-        #     return redirect('create_album')
-        #
-        # album = get_object_or_404(Album, pk=album_id)
-        # experience = get_object_or_404(Experience, pk=pk)
 
         if experience.is_personal:
             return redirect('experiences:experiences')
@@ -122,6 +117,21 @@ class CollectExperienceView(UserAlbumRequiredMixin, View):
             experience=experience,
         )
 
-        award_badges(self.album)
+        # award_badges(self.album)
+        award_badges_for_album.delay_on_commit(self.album.pk)
 
         return redirect(f"{reverse('experiences:experiences')}#experience-{experience.pk}")
+
+class UpdatePersonalExperienceView(PersonalExperienceOwnerMixin, UpdateView):
+    model = Experience
+    form_class = PersonalExperienceForm
+    template_name = 'experiences/edit_personal_experiences.html'
+    context_object_name = 'experience'
+    success_url = reverse_lazy('experiences:experiences')
+
+
+class DeletePersonalExperienceView(PersonalExperienceOwnerMixin, DeleteView):
+    model = Experience
+    template_name = 'delete_personal_experience.html'
+    context_object_name = 'experience'
+    success_url = reverse_lazy('experiences:experiences')

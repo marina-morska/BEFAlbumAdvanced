@@ -24,6 +24,7 @@ urlpatterns = [
     path('', include('albums.urls')),
     path('experiences/', include('experiences.urls')),
     path('accounts/', include('accounts.urls')),
+    path('api/', include('api.urls')),
 ]
 
 if settings.DEBUG:

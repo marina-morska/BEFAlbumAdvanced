@@ -8,7 +8,7 @@ from accounts.models import User
 class RegisterForm(UserCreationForm):
     class Meta:
         model = User
-        fields = ['username', 'email']
+        fields = ['username', 'email', 'display_name']
 
     def __init__(self, *args: Any, **kwargs: Any):
         super().__init__(*args, **kwargs)

@@ -10,4 +10,10 @@ urlpatterns = [
     path('<int:pk>/collect_experience/',
          views.CollectExperienceView.as_view(),
          name='collect_experience'),
+    path('personal/<int:pk>/edit/',
+         views.UpdatePersonalExperienceView.as_view(),
+         name='edit_personal_experience'),
+    path('personal/<int:pk>/delete/',
+         views.DeletePersonalExperienceView.as_view(),
+         name='delete_personal_experience'),
 ]

@@ -1,33 +1,95 @@
-# BEF Album – Burgas Eurovision Fan Album
+# BEF Album — Burgas Eurovision Fan Album
 
-A Django web application for a Eurovision fan visiting **The Eurovision Song Contest 2027 in Burgas**.
-
-The fan creates a personal album, gathers experiences around Burgas and the contest, collects stars for each one and earns badges for completing experience categories or reaching star milestones. For every collected experience the fan can write, edit and delete a personal memory.
-
-> Authentication is intentionally not implemented. The fan works with a single album at a time, which can be created, edited and deleted.
+BEF Album is a Django web application for exploring Burgas and Eurovision-themed experiences. Users create an account and album, collect experiences, earn stars and badges, and save memories. Users can also add up to five personal experiences to their album.
 
 ## Features
 
-- **Album** – create, view, edit and delete your fan album (nickname + country).
-- **Experiences** – browse predefined experiences by category, filter them and collect them to earn stars.
-- **Personal experiences** – create up to 5 of your own experiences ("My Own Adventure").
-- **Stars** – each category gives a different number of stars:
+- Account registration, login, and logout using a custom Django user with a display name.
+- Public browsing and category filtering for the predefined experiences.
+- Private albums with owner-restricted editing and deletion.
+- Collection tracking, star totals, progress displays, and automatically awarded badges.
+- Personal experience creation, editing, and deletion, limited to five per album.
+- A memory for each collected experience, with create, view, edit, and delete pages.
+- Image uploads with file type and size validation.
+- Public REST API for listing and viewing predefined experiences.
+- Responsive custom templates, shared navigation and footer, a reusable form-field partial, a custom template filter, and a custom 404 page.
 
-  | Category | Name | Stars |
-  |----------|------|-------|
-  | Sights | Burgas Treasures | 2 |
-  | Eurovision | Eurovision Fever | 5 |
-  | Nearby | Beyond Burgas | 3 |
-  | Culinary | Taste Bulgaria | 1 |
-  | Personal | My Own Adventure | 4 |
+## Apps
 
-- **Badges** – awarded automatically (they cannot be created or edited by the user):
-  - category badges for collecting all 5 experiences in a category,
-  - *Eurovision Explorer* for all 20 predefined experiences,
-  - *Ultimate Explorer* for all 20 predefined plus 5 personal experiences,
-  - *Star Collector I / II / III* for 15 / 30 / 50 stars.
-- **Memories** – write, view, edit and delete a memory for every collected experience.
-- Custom 404 page, base template with reusable partials, Bootstrap-style custom design, form validation with custom messages.
+| App | Responsibility |
+| --- | --- |
+| `accounts` | Custom user, registration and login views, and the `setup_user_groups` management command. |
+| `albums` | Albums, collected experiences, memories, owner checks, and the home page. |
+| `experiences` | Experience browsing, category filtering, collection, personal experiences, and a custom template filter. |
+| `badges` | Badge models, badge-awarding logic, and the Celery task that runs it. |
+| `api` | Django REST Framework serializer and public experience list/detail endpoints. |
+
+## Data model
+
+The main models are `User`, `Album`, `Experience`, `CollectedExperience`, `Memory`, `Badge`, and `AlbumBadge`.
+
+`Album` and `Experience` have a many-to-many relationship through `CollectedExperience`. Albums and badges are associated through the `AlbumBadge` join model. Memories belong to an album and an experience. A personal experience optionally records the album that created it. Each user can have one album.
+
+## Requirements
+
+- Python 3.12 or newer
+- `pip`
+- Redis, for processing badge-awarding tasks asynchronously
+
+The default local database is SQLite. The repository also contains commented PostgreSQL settings in `djangoprojectalbum/settings.py`; PostgreSQL is not enabled by default.
+
+## Local setup
+
+From a terminal:
+
+```bash
+git clone https://github.com/marina-morska/BEFAlbumAdvanced.git
+cd BEFAlbumAdvanced
+
+python -m venv .venv
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
+
+pip install -r requirements.txt
+cp .env.example .env           # Windows: copy .env.example .env
+
+python manage.py migrate
+python manage.py loaddata fixtures/initial_data.json
+python manage.py setup_user_groups
+python manage.py runserver
+```
+
+Open <http://127.0.0.1:8000/>. The fixture loads the predefined experiences and badges. The management command creates the `Fan` and `Curator` groups and assigns their configured permissions.
+
+To process badge-awarding tasks locally, start Redis and run a Celery worker in a separate terminal with the virtual environment activated:
+
+```bash
+celery -A djangoprojectalbum worker --loglevel=info
+```
+
+The task broker and result backend are configured as `redis://localhost:6379/0` in the Django settings.
+
+## Environment variables
+
+Copy `.env.example` to `.env` in the project root and set these values:
+
+| Variable | Local example | Purpose |
+| --- | --- | --- |
+| `SECRET_KEY` | `your-secret-key-here` | Django secret key. Use a private, randomly generated value outside local development. |
+| `DEBUG` | `True` | Debug mode is enabled only when the value is exactly `True`. Set it to `False` in production. |
+| `ALLOWED_HOSTS` | `127.0.0.1,localhost` | Comma-separated allowed host names. |
+
+Do not commit a real `.env` file or production credentials. The settings currently use SQLite and local Redis; configure the database, Redis, hosts, static files, and media storage for the chosen hosting platform before deploying.
+
+## API
+
+The API uses Django REST Framework. Both endpoints are public and exclude personal experiences.
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `GET` | `/api/experiences/` | List predefined experiences. An optional `?category=<category>` query parameter filters the list. |
+| `GET` | `/api/experiences/<id>/` | Retrieve one predefined experience. |
+
+The response includes the experience ID, title, description, image, category, star value, and star display.
 
 ## Screenshots
 
@@ -35,128 +97,24 @@ The fan creates a personal album, gathers experiences around Burgas and the cont
 - [Experiences](docs/screenshots/experiences.png)
 - [Personal experiences](docs/screenshots/personal_experiences.png)
 
-## Project Structure
+## Project layout
 
-| App | Responsibility |
-|-----|----------------|
-| `albums` | Album and Memory models, home page, album and memory CRUD views |
-| `experiences` | Experience model, listing/filtering, collecting, personal experiences, custom template filters |
-| `badges` | Badge and AlbumBadge models, automatic badge-awarding service |
-
+```text
+BEFAlbumAdvanced/
+├── accounts/                 # Custom user, authentication, group setup
+├── albums/                   # Albums, collections, memories
+├── api/                      # REST API
+├── badges/                   # Badge awarding and Celery task
+├── experiences/              # Experiences and template filter
+├── djangoprojectalbum/       # Django settings, URLs, and Celery app
+├── fixtures/                 # Initial experiences and badges
+├── media/                    # Local uploaded and supplied images
+├── static/                   # CSS assets
+├── templates/                # Django templates
+├── .env.example              # Local environment variable example
+└── requirements.txt          # Python dependencies
 ```
-BEFAlbum/
-├── albums/              # albums app
-├── experiences/         # experiences app (+ templatetags)
-├── badges/              # badges app (+ services.py)
-├── djangoprojectalbum/  # project settings and root urls
-├── templates/           # base.html, 404.html, page templates and partials
-├── static/              # CSS and images
-├── docs/screenshots/    # README screenshots
-├── .env.example         # example environment variables
-└── requirements.txt
-```
-
-### Database Diagram (ERD)
-
-```mermaid
-erDiagram
-    ALBUM {
-        int id PK
-        string nickname
-        string country
-        datetime created_at
-        int collected_stars
-    }
-    EXPERIENCE {
-        int id PK
-        string title
-        text description
-        image image
-        string category
-        int created_by FK "nullable, Album"
-    }
-    COLLECTED_EXPERIENCE {
-        int id PK
-        int album FK
-        int experience FK
-        datetime collected_at
-    }
-    MEMORY {
-        int id PK
-        int album FK
-        int experience FK
-        text note
-        datetime created_at
-    }
-    BADGE {
-        int id PK
-        string name UK
-        text description
-        image image
-        int stars_required
-    }
-    ALBUM_BADGE {
-        int id PK
-        int album FK
-        int badge FK
-        datetime earned_at
-    }
-
-    ALBUM ||--o{ COLLECTED_EXPERIENCE : collects
-    EXPERIENCE ||--o{ COLLECTED_EXPERIENCE : "is collected in"
-    ALBUM ||--o{ MEMORY : writes
-    EXPERIENCE ||--o{ MEMORY : "has"
-    ALBUM ||--o{ EXPERIENCE : "creates personal"
-    ALBUM ||--o{ ALBUM_BADGE : earns
-    BADGE ||--o{ ALBUM_BADGE : "is awarded as"
-```
-
-Album ↔ Experience is a many-to-many relation through `CollectedExperience`. Album ↔ Badge works the same way through `AlbumBadge`.
-
-### Database Models
-
-- `Album` – nickname, country, collected stars; unique (nickname, country).
-- `Experience` – title, description, image, category; optional FK to the album that created it (personal experiences).
-- `CollectedExperience` – through model for the **many-to-many** relation Album ↔ Experience.
-- `Memory` – **many-to-one** to Album and to Experience.
-- `Badge` – name, description, image, stars required.
-- `AlbumBadge` – **many-to-one** to Album and Badge; unique per album and badge.
-
-## Setup
-
-Requirements: Python 3.12+ (required by Django 6.x) and `pip`.
-
-```bash
-git clone https://github.com/marina-morska/BEFAlbum.git
-cd BEFAlbum
-
-python -m venv .venv
-source .venv/bin/activate      # Windows: .venv\Scripts\activate
-
-pip install -r requirements.txt
-
-cp .env.example .env           # Windows: copy .env.example .env
-
-python manage.py migrate
-python manage.py runserver
-```
-
-Open <http://127.0.0.1:8000/>.
-
-### Environment Variables
-
-Defined in the `.env` file in the project root (a ready-to-use template is `.env.example`):
-
-| Variable | Example | Description |
-|----------|---------|-------------|
-| `SECRET_KEY` | `your-secret-key-here` | Django secret key. Use any random string locally. |
-| `DEBUG` | `True` | Must be exactly `True` to enable debug mode. |
-| `ALLOWED_HOSTS` | `127.0.0.1,localhost` | Comma-separated list of allowed hosts. |
-
-The default database is SQLite (`db.sqlite3`, created by `migrate`), so no database credentials are needed. The optional PostgreSQL settings (`DB_NAME`, `DB_USER`, `DB_PASS`, `DB_HOST`, `DB_PORT`) are commented out in `.env.example` and `settings.py`.
-
-No admin panel, fixtures or prepopulated data are needed – everything is created through the application's UI.
 
 ## Technologies
 
-Python, Django, SQLite, Pillow, python-dotenv, HTML, CSS.
+Python, Django, Django REST Framework, SQLite, Celery, Redis, Pillow, python-dotenv, HTML, and CSS.
