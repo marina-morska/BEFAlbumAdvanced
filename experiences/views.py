@@ -1,3 +1,5 @@
+from django.contrib.staticfiles.utils import matches_patterns
+from django.db.models import Q
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse, reverse_lazy
 from django.views import View
@@ -5,7 +7,7 @@ from django.views.generic import CreateView, UpdateView, DeleteView
 
 from albums.mixins import UserAlbumRequiredMixin
 from albums.models import Album, CollectedExperience
-from experiences.forms import PersonalExperienceForm, ExperienceFilterForm
+from experiences.forms import PersonalExperienceForm, ExperienceFilterForm, ExperienceSearchForm
 from experiences.mixins import PersonalExperienceOwnerMixin
 from experiences.models import Experience
 
@@ -31,7 +33,7 @@ def experiences(request):
         experiences = (experiences | personal_experiences)
 
         collected_ids = CollectedExperience.objects.filter(
-            album_id=album
+            album=album
         ).values_list('experience_id', flat=True)
     else:
         collected_ids = []
@@ -48,6 +50,26 @@ def experiences(request):
         selected_category = filter_form.cleaned_data['category']
         if selected_category:
             experiences = experiences.filter(category=selected_category)
+
+
+    search_form = ExperienceSearchForm(request.GET or None)
+
+    no_search_results = False
+    query = ''
+
+    if search_form.is_valid():
+        query = search_form.cleaned_data['query'].strip()
+        if query:
+            matching_experiences = experiences.filter(
+                Q(title__icontains=query) | Q(description__icontains=query)
+            )
+
+            if matching_experiences.exists():
+                experiences = matching_experiences
+            else:
+                no_search_results = True
+
+
 
     category_order = [
         'Sights',
@@ -68,6 +90,9 @@ def experiences(request):
         'album': album,
         'memories': memories,
         'filter_form': filter_form,
+        'search_form': search_form,
+        'no_search_results': no_search_results,
+        'query': query,
     },)
 
 

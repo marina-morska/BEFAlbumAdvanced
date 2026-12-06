@@ -58,6 +58,12 @@
     <form class="exp-filter-form" method="get" action="{% url 'experiences:experiences' %}#experience-results">
         {% include 'partials/form_field.html' with field=filter_form.category only %}
         <button class="primary-button" type="submit">Filter</button>
+        {% include 'partials/form_field.html' with field=search_form.query only %}
+        <button class="primary-button" type="submit">Search</button>
+{#        <a class="secondary-button" href="{% url 'experiences:experiences' %}">Show all experiences</a>#}
+        {% if query and not no_search_results %}
+            <a class="secondary-button" href="{% url 'experiences:experiences' %}">Back to all experiences</a>
+        {% endif %}
     </form>
     {% regroup experiences by get_category_display as category_groups %}
     {% for group in category_groups %}

@@ -25,3 +25,15 @@ class ExperienceFilterForm(forms.Form):
             *Experience.CategoryChoices.choices,
         ],
     )
+
+
+class ExperienceSearchForm(forms.Form):
+    query = forms.CharField(
+        required=False,
+        min_length=3,
+        max_length=20,
+        label='Search Experience',
+        widget=forms.TextInput(
+            attrs={'placeholder': 'Search ...'}
+        ),
+    )

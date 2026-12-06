@@ -19,6 +19,12 @@ class Album(models.Model):
         blank=True,
         related_name='collected_in_album',
     )
+    badges = models.ManyToManyField(
+        'badges.Badge',
+        through='badges.AlbumBadge',
+        related_name='albums',
+        blank=True,
+    )
 
     class Meta:
         constraints = [
