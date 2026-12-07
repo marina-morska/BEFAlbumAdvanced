@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}My Memories | Burgas Eurovision Fan Album{% endblock %}
+
+{% block content %}
+    <section class="panel">
+        <h1>My memories</h1>
+
+        {% for memory in memories %}
+            <article class="memory-card">
+                <h2>
+                    <a href="{% url 'memory_details' memory.pk %}">
+                        {{ memory.experience.title }}
+                    </a>
+                </h2>
+
+                <p>{{ memory.note|truncatewords:30 }}</p>
+                <p>Saved {{ memory.created_at|date:"F j, Y" }}</p>
+                <a href="{% url 'memory_details' memory.pk %}">Read memory</a>
+            </article>
+        {% empty %}
+            <p>You haven’t saved any memories yet.</p>
+            <a href="{% url 'experiences:experiences' %}">Browse experiences</a>
+        {% endfor %}
+    </section>
+{% endblock %}

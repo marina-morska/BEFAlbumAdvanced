@@ -1,6 +1,5 @@
 from django.contrib.auth import login
 from django.contrib.auth.views import LoginView
-from django.db.models import Model
 from django.urls import reverse_lazy, reverse
 from django.views.generic import CreateView
 

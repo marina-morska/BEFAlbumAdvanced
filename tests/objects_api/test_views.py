@@ -45,3 +45,16 @@ class ExperienceDetailApiTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data['title'], 'Sea Garden')
 
+    def test_personal_experience_is_not_available_in_api_details(self):
+        personal = Experience.objects.create(
+            title='My walk in Burgas',
+            description='A personal exploration',
+            category=Experience.CategoryChoices.PERSONAL
+        )
+
+        response = APIClient().get(
+            reverse('experience-detail', args=[personal.pk])
+        )
+
+        self.assertEqual(response.status_code, 404)
+

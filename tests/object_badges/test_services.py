@@ -31,3 +31,18 @@ class AwardBadgesTests(TestCase):
         self.assertTrue(
             AlbumBadge.objects.filter(album=album, badge=badge).exists()
         )
+
+    def test_star_badge_is_awarded_when_album_reaches_threshold(self):
+       user = baker.make(User)
+       album = baker.make('Album', user=user)
+       badge = baker.make('Badge', name='Star Collector I', stars_required=15)
+
+       for number in range(3):
+           experience = baker.make(
+               'Experience',
+               title=f'Song {number}',
+               category=Experience.CategoryChoices.EUROVISION,
+           )
+           CollectedExperience.objects.create(album=album, experience=experience)
+
+           award_badges(album)

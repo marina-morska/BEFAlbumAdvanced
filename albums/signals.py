@@ -1,13 +1,12 @@
-from django.db.models.signals import post_delete, post_save
+from django.db.models.signals import post_delete
 from django.dispatch import receiver
 
 from albums.models import CollectedExperience, Album
-from badges.services import award_badges
 
-@receiver(post_save, sender=CollectedExperience)
-def award_badge_if_eligible(sender, instance, created, **kwargs):
-    if created:
-        award_badges(instance.album)
+# @receiver(post_save, sender=CollectedExperience)
+# def award_badge_if_eligible(sender, instance, created, **kwargs):
+#     if created:
+#         award_badges(instance.album)
 
 
 @receiver(post_delete, sender=CollectedExperience)

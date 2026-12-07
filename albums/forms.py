@@ -1,5 +1,3 @@
-from typing import Any
-
 from django import forms
 from albums.models import Album, Memory
 
@@ -60,6 +58,11 @@ class EditAlbumForm(CreateAlbumForm):
 
 
 class MemoryForm(forms.ModelForm):
+    experience_title = forms.CharField(
+        label='Experience',
+        disabled=True,
+    )
+
     class Meta:
         model = Memory
         fields = ['note']
@@ -74,3 +77,8 @@ class MemoryForm(forms.ModelForm):
         error_messages = {
             'note': {'required': 'Please, write your memory note!'},
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and self.instance.pk:
+            self.initial['experience_title'] = self.instance.experience.title

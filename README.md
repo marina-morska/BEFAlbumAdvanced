@@ -36,7 +36,7 @@ The main models are `User`, `Album`, `Experience`, `CollectedExperience`, `Memor
 - `pip`
 - Redis, for processing badge-awarding tasks asynchronously
 
-The default local database is SQLite. The repository also contains commented PostgreSQL settings in `djangoprojectalbum/settings.py`; PostgreSQL is not enabled by default.
+The default database is SQLite (`db.sqlite3`), including for a clean local or evaluator setup. PostgreSQL is available as an optional backend: set `DB_ENGINE=postgres` and provide the connection variables described below. PostgreSQL values in `.env` are ignored unless `DB_ENGINE` is set to `postgres`.
 
 ## Local setup
 
@@ -58,7 +58,15 @@ python manage.py setup_user_groups
 python manage.py runserver
 ```
 
-Open <http://127.0.0.1:8000/>. The fixture loads the predefined experiences and badges. The management command creates the `Fan` and `Curator` groups and assigns their configured permissions.
+Open <http://127.0.0.1:8000/>. The fixture loads the predefined experiences and badges. The management command creates the `Fan` and `Curator` groups and assigns their configured permissions. Run migrations before loading the fixture or setting up groups. Re-running `migrate` after pulling code applies any new migrations; create migrations for model changes with `python manage.py makemigrations` and apply them with `python manage.py migrate`.
+
+Run the automated tests from the project root with:
+
+```bash
+python manage.py test
+```
+
+The tests cover accounts, albums, experiences, badges, image validation, and the public API.
 
 To process badge-awarding tasks locally, start Redis and run a Celery worker in a separate terminal with the virtual environment activated:
 
@@ -77,8 +85,18 @@ Copy `.env.example` to `.env` in the project root and set these values:
 | `SECRET_KEY` | `your-secret-key-here` | Django secret key. Use a private, randomly generated value outside local development. |
 | `DEBUG` | `True` | Debug mode is enabled only when the value is exactly `True`. Set it to `False` in production. |
 | `ALLOWED_HOSTS` | `127.0.0.1,localhost` | Comma-separated allowed host names. |
+| `DB_ENGINE` | `sqlite3` (default) | Set to `postgres` to use PostgreSQL. `sqlite` and `sqlite3` select SQLite; an unsupported value raises a configuration error. |
+| `DB_NAME` | — | PostgreSQL database name; required when `DB_ENGINE=postgres`. |
+| `DB_USER` | — | PostgreSQL user; required when `DB_ENGINE=postgres`. |
+| `DB_PASS` | — | PostgreSQL password; required when `DB_ENGINE=postgres`. |
+| `DB_HOST` | — | PostgreSQL host; required when `DB_ENGINE=postgres`. |
+| `DB_PORT` | `5432` | PostgreSQL port; defaults to `5432` when omitted. |
 
-Do not commit a real `.env` file or production credentials. The settings currently use SQLite and local Redis; configure the database, Redis, hosts, static files, and media storage for the chosen hosting platform before deploying.
+To use PostgreSQL locally, add `DB_ENGINE=postgres` to `.env` and set all five PostgreSQL connection variables. The example database values in `.env.example` do not activate PostgreSQL by themselves. Do not commit a real `.env` file or production credentials. Before deploying, configure the database, Redis, allowed hosts, static files, and media storage for the chosen hosting platform.
+
+## Static files and uploads
+
+Stylesheets are stored in `static/css/` and served by Django during local development. Uploaded experience images are stored under `media/experiences/`; the project also includes badge images under `media/badges/`. Django serves media files from `media/` while `DEBUG=True`. For deployment, configure a production static-file collection and a persistent media store; the development URL setup does not serve media when debug mode is off. Experience image uploads must be valid image files no larger than 5 MB.
 
 ## API
 

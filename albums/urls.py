@@ -9,6 +9,7 @@ urlpatterns = [
     path('delete/', views.AlbumDeleteView.as_view(), name='album_delete'),
     path('experience/<int:experience_pk>/memory/create/',
          views.CreateMemoryView.as_view(), name='create_memory'),
+    path('memories/', views.MemoryListView.as_view(), name='memory_list'),
     path('memory/<int:pk>/', views.MemoryDetailsView.as_view(), name='memory_details'),
     path('memory/edit/<int:pk>/', views.MemoryEditView.as_view(), name='memory_edit'),
     path('memory/delete/<int:pk>/', views.MemoryDeleteView.as_view(), name='memory_delete'),

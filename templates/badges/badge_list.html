@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Badges | Burgas Eurovision Fan Album{% endblock %}
+
+{% block page_css %}
+  <link rel="stylesheet" href="{% static 'css/badge-catalogue.css' %}">
+{% endblock %}
+
+{% block content %}
+    <section class="badge-page-hero">
+      <div class="badge-page-hero__content">
+        <p class="eyebrow">Your collection journey</p>
+        <h1>Badge catalogue</h1>
+        <p class="hero-copy">Explore category goals, collection milestones, and star rewards.</p>
+      </div>
+    </section>
+
+    <section class="badge-catalogue" aria-label="Badge groups">
+
+      {% for group in badge_groups %}
+        {% if group.badges %}
+          <section class="badge-row" aria-labelledby="badge-group-{{ forloop.counter }}">
+            <div class="badge-row__heading">
+              <div>
+                <h2 id="badge-group-{{ forloop.counter }}">{{ group.title }}</h2>
+                <p>{{ group.description }}</p>
+              </div>
+              <span class="badge-row__count">{{ group.badges|length }} badges</span>
+            </div>
+
+            <div class="badge-row__cards">
+              {% for badge in group.badges %}
+                <article class="badge-card">
+                  <div class="badge-card__image-wrap">
+                    {% if badge.image %}
+                      <img src="{{ badge.image.url }}" alt="" class="badge-card__image">
+                    {% else %}
+                      <span class="badge-card__placeholder" aria-hidden="true">✦</span>
+                    {% endif %}
+                  </div>
+                  <div class="badge-card__copy">
+                    <h3>{{ badge.name }}</h3>
+                    <p>{{ badge.description }}</p>
+                    {% if badge.stars_required %}
+                      <span class="badge-card__goal">{{ badge.stars_required }} stars</span>
+                    {% else %}
+                      <span class="badge-card__goal">Collection goal</span>
+                    {% endif %}
+                  </div>
+                </article>
+              {% endfor %}
+            </div>
+          </section>
+        {% endif %}
+      {% empty %}
+        <p class="badge-catalogue__empty">No badges are available yet.</p>
+      {% endfor %}
+    </section>
+{% endblock %}

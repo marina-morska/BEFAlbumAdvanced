@@ -1,8 +1,8 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.shortcuts import render, redirect, get_object_or_404
+from django.shortcuts import redirect, get_object_or_404
 
 from django.urls import reverse_lazy
-from django.views.generic import CreateView, DetailView, UpdateView, DeleteView, TemplateView
+from django.views.generic import CreateView, DetailView, UpdateView, DeleteView, TemplateView, ListView
 
 from albums.models import Album, Memory, CollectedExperience
 from albums.forms import CreateAlbumForm, MemoryForm, EditAlbumForm
@@ -221,10 +221,29 @@ class CreateMemoryView(UserAlbumRequiredMixin, CreateView):
     #
     #     return super().dispatch(request, *args, **kwargs)
 
+    def get_initial(self):
+        initial = super().get_initial()
+        initial['experience_title'] = self.experience.title
+        return initial
+
     def form_valid(self, form):
         form.instance.album = self.album
         form.instance.experience = self.experience
         return super().form_valid(form)
+
+
+class MemoryListView(UserAlbumRequiredMixin, ListView):
+    model = Memory
+    template_name = 'memories/memory_list.html'
+    context_object_name = 'memories'
+
+    def get_queryset(self):
+        return (
+            Memory.objects.
+            filter(album=self.album)
+            .select_related('experience')
+            .order_by('-created_at')
+        )
 
 
 class MemoryDetailsView(MemoryOwnerMixin, DetailView):

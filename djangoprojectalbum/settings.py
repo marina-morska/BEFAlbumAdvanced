@@ -84,26 +84,30 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'djangoprojectalbum.wsgi.application'
 
+DB_ENGINE = os.getenv('DB_ENGINE', 'sqlite3').lower()
 
-# Database
-#https://docs.djangoproject.com/en/6.1/ref/settings/#databases
+if DB_ENGINE not in ('postgres', 'sqlite', 'sqlite3'):
+    raise ValueError('DB_ENGINE must be one of postgres, sqlite, or sqlite3')
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+if DB_ENGINE == 'postgres':
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.getenv('DB_NAME'),
+            "USER": os.getenv('DB_USER'),
+            "PASSWORD": os.getenv('DB_PASS'),
+            "HOST": os.getenv('DB_HOST'),
+            "PORT": os.getenv('DB_PORT', 5432),
+        }
     }
-}
-# DATABASES = {
-#     "default": {
-#         "ENGINE": "django.db.backends.postgresql",
-#         "NAME": os.getenv('DB_NAME'),
-#         "USER": os.getenv('DB_USER'),
-#         "PASSWORD": os.getenv('DB_PASS'),
-#         "HOST": os.getenv('DB_HOST'),
-#         "PORT": os.getenv('DB_PORT'),
-#     }
-# }
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
+
 
 
 # Password validation

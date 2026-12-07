@@ -1,4 +1,3 @@
-from django.contrib.staticfiles.utils import matches_patterns
 from django.db.models import Q
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse, reverse_lazy
@@ -15,7 +14,6 @@ from badges.tasks import award_badges_for_album
 
 
 def experiences(request):
-
     album = None
     if request.user.is_authenticated:
         album = Album.objects.filter(user=request.user).first()
@@ -137,13 +135,23 @@ class CollectExperienceView(UserAlbumRequiredMixin, View):
         if experience.is_personal:
             return redirect('experiences:experiences')
 
-        CollectedExperience.objects.get_or_create(
+
+        collection, created = CollectedExperience.objects.get_or_create(
             album=self.album,
             experience=experience,
         )
 
+        if created:
+            award_badges_for_album.delay_on_commit(self.album.pk)
+
+
+        # CollectedExperience.objects.get_or_create(
+        #     album=self.album,
+        #     experience=experience,
+        # )
+
         # award_badges(self.album)
-        award_badges_for_album.delay_on_commit(self.album.pk)
+        # award_badges_for_album.delay_on_commit(self.album.pk)
 
         return redirect(f"{reverse('experiences:experiences')}#experience-{experience.pk}")
 
