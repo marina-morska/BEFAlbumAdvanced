@@ -18,8 +18,16 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path, include
+from django.views import View
+from django.http import HttpResponse
+
+class HealthCheckView(View):
+    def get(self, request):
+        return HttpResponse('ok')
+
 
 urlpatterns = [
+    path('health/', HealthCheckView.as_view(), name='health'),
     path('admin/', admin.site.urls),
     path('', include('albums.urls')),
     path('experiences/', include('experiences.urls')),

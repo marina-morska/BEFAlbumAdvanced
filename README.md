@@ -94,6 +94,87 @@ Copy `.env.example` to `.env` in the project root and set these values:
 
 To use PostgreSQL locally, add `DB_ENGINE=postgres` to `.env` and set all five PostgreSQL connection variables. The example database values in `.env.example` do not activate PostgreSQL by themselves. Do not commit a real `.env` file or production credentials. Before deploying, configure the database, Redis, allowed hosts, static files, and media storage for the chosen hosting platform.
 
+## Deploying to Railway
+
+Before creating services, check the current Railway plan and usage controls. The Railway trial shown in the dashboard provides $5 of usage credit for up to 30 days; when the credit is exhausted, services stop and Bucket access is suspended. The planned setup uses four services (web, worker, PostgreSQL, Redis) plus a Bucket. Railway’s current Free plan allows three services, so this four-service design will need the Trial or a plan that supports at least four services. Check the plan limits, set a usage alert or hard limit, and decide whether you need the deployment beyond the trial. See [Railway trial details](https://docs.railway.com/pricing/free-trial), [plan limits](https://docs.railway.com/pricing/free-plan), and [cost controls](https://docs.railway.com/pricing/cost-control).
+
+The Railway configuration is kept in environment variables and service settings so local development continues to use SQLite, local Redis, and local media files. The Django production settings read Railway's PostgreSQL and Redis connection variables. Uploaded images can use a private Railway Bucket; Django generates temporary signed image URLs for the site's pages.
+
+### Services
+
+Create these services in one Railway project and environment:
+
+- A web service connected to the `railway-deploy` GitHub branch.
+- PostgreSQL.
+- Redis.
+- A Railway Bucket for uploaded and bundled images.
+- A second service from the same repository for the Celery worker. Give it the same database, Redis, secret, and Bucket variables as the web service. The worker does not need a public domain.
+
+Keep PostgreSQL, Redis, and the Bucket private. Add public networking only to the web service.
+
+### Web service commands
+
+Set the web service commands to:
+
+- Build: `python manage.py collectstatic --noinput`
+- Pre-deploy: `python manage.py migrate`
+- Start: `gunicorn djangoprojectalbum.wsgi:application --bind 0.0.0.0:$PORT`
+- Health check path: `/health/`
+
+Generate a Railway domain for the web service. Set `ALLOWED_HOSTS` to that hostname plus `healthcheck.railway.app`. Set `CSRF_TRUSTED_ORIGINS` to the HTTPS origin, including `https://`.
+
+### Web and worker variables
+
+Set these on both the web and worker services. Replace `Postgres`, `Redis`, and `Bucket` in the Railway references with the exact service names shown in your project if they differ.
+
+| Variable | Value |
+| --- | --- |
+| `SECRET_KEY` | A new, private random Django key; do not reuse the example value. |
+| `DEBUG` | `False` |
+| `ALLOWED_HOSTS` | `<your-railway-domain>,healthcheck.railway.app` |
+| `CSRF_TRUSTED_ORIGINS` | `https://<your-railway-domain>` |
+| `DB_ENGINE` | `postgres` |
+| `DB_NAME` | `${{Postgres.PGDATABASE}}` |
+| `DB_USER` | `${{Postgres.PGUSER}}` |
+| `DB_PASS` | `${{Postgres.PGPASSWORD}}` |
+| `DB_HOST` | `${{Postgres.PGHOST}}` |
+| `DB_PORT` | `${{Postgres.PGPORT}}` |
+| `REDIS_URL` | `${{Redis.REDIS_URL}}` |
+| `AWS_STORAGE_BUCKET_NAME` | `${{Bucket.BUCKET}}` |
+| `AWS_ACCESS_KEY_ID` | `${{Bucket.ACCESS_KEY_ID}}` |
+| `AWS_SECRET_ACCESS_KEY` | `${{Bucket.SECRET_ACCESS_KEY}}` |
+| `AWS_S3_ENDPOINT_URL` | `${{Bucket.ENDPOINT}}` |
+| `AWS_S3_REGION_NAME` | `${{Bucket.REGION}}` |
+
+Do not paste real credentials into GitHub or commit a `.env` file. The Bucket is private; signed URLs let the site display images without making the Bucket public. Railway currently bills Bucket storage by size; check the current Railway pricing before creating services.
+
+### Celery worker
+
+Set the worker service's start command to:
+
+```bash
+celery -A djangoprojectalbum worker --loglevel=info
+```
+
+The worker uses the same `REDIS_URL` and PostgreSQL variables as the web service.
+
+### One-time first deployment setup
+
+After the web service is running migrations, load the initial experiences and badges, set up the groups, create an admin user, and copy the project's bundled image files to the Bucket. Run these once in the Railway service environment:
+
+```bash
+python manage.py loaddata fixtures/initial_data.json
+python manage.py setup_user_groups
+python manage.py createsuperuser
+python scripts/upload_seed_media.py
+```
+
+Do not run `loaddata` again on each deployment. The media upload script skips files already in the Bucket, so it can be safely repeated if interrupted.
+
+### First-deployment checks
+
+Open the Railway domain and check the home page, CSS, experience and badge images, registration, login, admin, and API. Create a personal experience with an image and confirm it still displays after a redeploy. Collect an experience and confirm the Celery worker processes the badge task. Check the deployment logs before considering the setup complete.
+
 ## Static files and uploads
 
 Stylesheets are stored in `static/css/` and served by Django during local development. Uploaded experience images are stored under `media/experiences/`; the project also includes badge images under `media/badges/`. Django serves media files from `media/` while `DEBUG=True`. For deployment, configure a production static-file collection and a persistent media store; the development URL setup does not serve media when debug mode is off. Experience image uploads must be valid image files no larger than 5 MB.

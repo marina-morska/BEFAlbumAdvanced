@@ -12,6 +12,8 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 import os
 from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -28,9 +30,18 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.getenv('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.getenv('DEBUG') == "True"
+DEBUG = os.getenv('DEBUG', 'False').strip().lower() in {'true', '1', 'yes'}
 
-ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS').split(',')
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+    if host.strip()
+]
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip().rstrip('/')
+    for origin in os.getenv('CSRF_TRUSTED_ORIGINS', '').split(',')
+    if origin.strip()
+]
 
 
 # Application definition
@@ -56,6 +67,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -87,17 +99,27 @@ WSGI_APPLICATION = 'djangoprojectalbum.wsgi.application'
 DB_ENGINE = os.getenv('DB_ENGINE', 'sqlite3').lower()
 
 if DB_ENGINE not in ('postgres', 'sqlite', 'sqlite3'):
-    raise ValueError('DB_ENGINE must be one of postgres, sqlite, or sqlite3')
+    raise ImproperlyConfigured('DB_ENGINE must be one of postgres, sqlite, or sqlite3')
 
 if DB_ENGINE == 'postgres':
+    postgres_settings = {
+        'NAME': os.getenv('DB_NAME'),
+        'USER': os.getenv('DB_USER'),
+        'PASSWORD': os.getenv('DB_PASS'),
+        'HOST': os.getenv('DB_HOST'),
+        'PORT': os.getenv('DB_PORT', '5432'),
+    }
+    missing_database_settings = [
+        name for name, value in postgres_settings.items() if not value
+    ]
+    if missing_database_settings:
+        raise ImproperlyConfigured(
+            'Missing PostgreSQL settings: ' + ', '.join(missing_database_settings)
+        )
     DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.postgresql",
-            "NAME": os.getenv('DB_NAME'),
-            "USER": os.getenv('DB_USER'),
-            "PASSWORD": os.getenv('DB_PASS'),
-            "HOST": os.getenv('DB_HOST'),
-            "PORT": os.getenv('DB_PORT', 5432),
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            **postgres_settings,
         }
     }
 else:
@@ -144,11 +166,9 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
-
-STATICFILES_DIRS = [
-    BASE_DIR / 'static',
-]
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATICFILES_DIRS = [BASE_DIR / 'static']
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
@@ -156,7 +176,46 @@ EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 
 MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_ROOT = Path(os.getenv('MEDIA_ROOT', str(BASE_DIR / 'media')))
+
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
+    },
+}
+
+AWS_STORAGE_BUCKET_NAME = os.getenv('AWS_STORAGE_BUCKET_NAME')
+if AWS_STORAGE_BUCKET_NAME:
+    required_bucket_settings = {
+        'AWS_ACCESS_KEY_ID': os.getenv('AWS_ACCESS_KEY_ID'),
+        'AWS_SECRET_ACCESS_KEY': os.getenv('AWS_SECRET_ACCESS_KEY'),
+        'AWS_S3_ENDPOINT_URL': os.getenv('AWS_S3_ENDPOINT_URL'),
+        'AWS_S3_REGION_NAME': os.getenv('AWS_S3_REGION_NAME'),
+    }
+    missing_bucket_settings = [
+        name for name, value in required_bucket_settings.items() if not value
+    ]
+    if missing_bucket_settings:
+        raise ImproperlyConfigured(
+            'Missing Railway Bucket settings: ' + ', '.join(missing_bucket_settings)
+        )
+    STORAGES['default'] = {
+        'BACKEND': 'storages.backends.s3.S3Storage',
+        'OPTIONS': {
+            'access_key': required_bucket_settings['AWS_ACCESS_KEY_ID'],
+            'secret_key': required_bucket_settings['AWS_SECRET_ACCESS_KEY'],
+            'bucket_name': AWS_STORAGE_BUCKET_NAME,
+            'endpoint_url': required_bucket_settings['AWS_S3_ENDPOINT_URL'],
+            'region_name': required_bucket_settings['AWS_S3_REGION_NAME'],
+            'addressing_style': 'virtual',
+            'signature_version': 's3v4',
+            'querystring_auth': True,
+            'file_overwrite': False,
+        },
+    }
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
@@ -168,7 +227,15 @@ LOGIN_REDIRECT_URL = 'experiences:experiences'
 
 LOGOUT_REDIRECT_URL = 'home'
 
-CELERY_BROKER_URL = "redis://localhost:6379/0"
+REDIS_URL = os.getenv('REDIS_URL', 'redis://localhost:6379/0')
+CELERY_BROKER_URL = REDIS_URL
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
-CELERY_RESULT_BACKEND = 'redis://localhost:6379/0'
+CELERY_RESULT_BACKEND = REDIS_URL
+# Railway terminates HTTPS at its edge proxy. Trust that forwarded scheme in production.
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+# Railway enforces HTTPS at its public edge; avoiding an app redirect also keeps health probes 2xx.
+SECURE_SSL_REDIRECT = False
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+SECURE_CONTENT_TYPE_NOSNIFF = True

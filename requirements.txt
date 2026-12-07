@@ -7,7 +7,9 @@ click==8.5.1
 click-didyoumean==0.3.1
 click-plugins==1.1.1.2
 click-repl==0.4.1
+boto3==1.44.19
 Django==6.1.1
+django-storages==1.14.6
 djangorestframework==3.18.3
 kombu==5.7.0
 model-bakery==1.25.0
@@ -24,3 +26,5 @@ typing_extensions==4.16.0
 tzlocal==5.4.5
 vine==5.1.0
 wcwidth==0.9.5
+gunicorn==27.0.1
+whitenoise==6.12.0
