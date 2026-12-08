@@ -1,26 +1,43 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}My Memories | Burgas Eurovision Fan Album{% endblock %}
+{% block page_css %}
+    <link rel="stylesheet" href="{% static 'css/memory-pages.css' %}">{% endblock %}
 
 {% block content %}
-    <section class="panel">
-        <h1>My memories</h1>
-
-        {% for memory in memories %}
-            <article class="memory-card">
-                <h2>
-                    <a href="{% url 'memory_details' memory.pk %}">
-                        {{ memory.experience.title }}
-                    </a>
-                </h2>
-
-                <p>{{ memory.note|truncatewords:30 }}</p>
-                <p>Saved {{ memory.created_at|date:"F j, Y" }}</p>
-                <a href="{% url 'memory_details' memory.pk %}">Read memory</a>
-            </article>
-        {% empty %}
-            <p>You haven’t saved any memories yet.</p>
-            <a href="{% url 'experiences:experiences' %}">Browse experiences</a>
-        {% endfor %}
+    <section class="story-hero" aria-labelledby="memories-title">
+        <p class="eyebrow">Your album · Memories</p>
+        <h1 id="memories-title">My memories.</h1>
+        <p class="hero-copy">Every moment you saved from your Burgas Eurovision journey.</p>
     </section>
+
+    {% if memories %}
+        <div class="memory-list">
+            {% for memory in memories %}
+                <article class="story-panel">
+                    <div class="story-panel-heading">
+                        <span class="form-step">Saved {{ memory.created_at|date:"F j, Y" }}</span>
+                        <h2><a href="{% url 'memory_details' memory.pk %}">{{ memory.experience.title }}</a></h2>
+                    </div>
+                    <p class="memory-excerpt">{{ memory.note|truncatewords:30 }}</p>
+                    <div class="story-actions">
+                        <a class="text-link" href="{% url 'memory_details' memory.pk %}">Read memory <span
+                                aria-hidden="true">→</span></a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <article class="story-panel memory-empty">
+            <div class="story-panel-heading">
+                <h2>No memories yet</h2>
+                <p>You haven’t saved any memories yet.</p>
+            </div>
+            <div class="story-actions">
+                <a class="primary-button" href="{% url 'experiences:experiences' %}">Browse experiences <span
+                        aria-hidden="true">→</span></a>
+            </div>
+        </article>
+    {% endif %}
 {% endblock %}
