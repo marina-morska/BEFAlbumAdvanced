@@ -20,7 +20,8 @@ local_settings.py
 *.sqlite3
 *.sqlite
 
-
+# Database backups
+befalbum_backup.dump
 
 # Environment / secrets
 .env
