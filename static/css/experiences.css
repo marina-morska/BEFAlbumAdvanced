@@ -87,6 +87,7 @@
   color: var(--muted);
   font-size: 10.8px;
   line-height: 1.5;
+  cursor: pointer;
 }
 .exp-card-stars { margin: 0 0 10px; font-size: 12.6px; }
 .exp-card-status {

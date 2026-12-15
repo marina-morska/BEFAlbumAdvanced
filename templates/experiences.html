@@ -60,7 +60,7 @@
         <button class="primary-button" type="submit">Filter</button>
         {% include 'partials/form_field.html' with field=search_form.query only %}
         <button class="primary-button" type="submit">Search</button>
-{#        <a class="secondary-button" href="{% url 'experiences:experiences' %}">Show all experiences</a>#}
+        {#        <a class="secondary-button" href="{% url 'experiences:experiences' %}">Show all experiences</a>#}
         {% if query and not no_search_results %}
             <a class="secondary-button" href="{% url 'experiences:experiences' %}">Back to all experiences</a>
         {% endif %}
@@ -83,7 +83,13 @@
 
                         <div class="exp-card-body">
                             <h3 class="exp-card-title">{{ experience.title }}</h3>
-                            <p class="exp-card-desc">{{ experience.description|shorten_text }}</p>
+                            <p class="exp-card-desc"
+                               data-full-description="{{ experience.description }}"
+                               data-short-description="{{ experience.description|shorten_text }}"
+                               onclick="toggleDescription(this)"
+                               title="Click to read more">
+                                {{ experience.description|shorten_text }}
+                            </p>
                             <p class="exp-card-stars">{{ experience.star_display }}</p>
 
                             {% if album %}
@@ -160,4 +166,15 @@
             <p>Check back soon for more experiences to explore.</p>
         </section>
     {% endfor %}
+    <script>
+        function toggleDescription(element) {
+            const isExpanded = element.dataset.expanded === 'true';
+
+            element.textContent = isExpanded
+                ? element.dataset.shortDescription
+                : element.dataset.fullDescription;
+
+            element.dataset.expanded = !isExpanded;
+        }
+    </script>
 {% endblock %}
