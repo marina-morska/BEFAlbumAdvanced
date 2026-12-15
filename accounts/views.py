@@ -1,4 +1,5 @@
 from django.contrib.auth import login
+from django.contrib.auth.models import Group
 from django.contrib.auth.views import LoginView
 from django.urls import reverse_lazy, reverse
 from django.views.generic import CreateView
@@ -14,6 +15,10 @@ class AccountRegisterView(CreateView):
 
     def form_valid(self, form):
         response = super().form_valid(form)
+
+        fan_group = Group.objects.get(name='Fan')
+        self.object.groups.add(fan_group)
+
         login(self.request, self.object)
         return response
 
