@@ -3,7 +3,7 @@ from experiences import views
 
 app_name = 'experiences'
 urlpatterns = [
-    path('', views.experiences, name='experiences'),
+    path('', views.ExperiencesView.as_view(), name='experiences'),
     path('create-personal/',
          views.CreatePersonalExperienceView.as_view(),
          name='create_personal_experience'),
